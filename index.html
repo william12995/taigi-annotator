@@ -569,7 +569,7 @@ function homeView() {
     ? "全部作答完成，正在將最後幾筆答案存到雲端，請稍候再關閉這一頁…"
     : "所有答案都已經存起來了。可以關掉這一頁。";
   out.push(h("div", { class: "card" },
-    h("h2", {}, allDone ? "全部完成，謝謝你" : "這一週的工作"),
+    h("h2", {}, allDone ? "全部完成，謝謝你" : "兩天的工作"),
     h("p", { class: "muted small" }, allDone ? doneMsg :
       "每天做一段，前一天做完、隔一晚才會開放下一天。一天最多分兩次做，每次不超過兩小時，中間記得休息。答案每題自動存檔，可以隨時關掉、下次從原處繼續。")));
   const names = DAY_NAMES[S.role === "U" ? "U" : "N"];
