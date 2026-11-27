@@ -129,16 +129,16 @@ const mmdd = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDa
 
 /* ---------- wording ---------- */
 const DAY_NAMES = {
-  N: ["說明、練習、只聽聲音（一）", "只聽聲音（二）、只看文字（少量）", "只聽聲音（三）", "看影片（字幕遮住）", "影片加字幕和前後文、結束問卷"],
-  U: ["練習、只聽聲音（一）", "只聽聲音（二）", "影片加字幕和前後文、結束問卷"]
+  N: ["說明、練習、只聽聲音", "影片加字幕和前後文、結束問卷"],
+  U: ["練習、只聽聲音", "影片加字幕和前後文、結束問卷"]
 };
 const COND_HELP = {
   audio: ["每題是一句台語戲劇對白，只有聲音。先按播放，至少完整聽一次才會出現題目，可以重聽。",
           "照你聽到的直覺作答，沒有標準答案。不必猜劇情，也不用查資料。"],
   video: ["每題是一小段影片，畫面上的字幕和台標已經遮住。看完至少一次才會出現題目，可以重看。",
           "照影片給你的整體感覺作答。如果你看過這部劇、認得這一場戲，請在最後一題點選。"],
-  full: ["每題是同一段影片，下方另外附上這句的字幕，以及前兩句、後一句的字幕。",
-         "把影片、字幕和前後文都考慮進去，照你的整體判斷作答。"],
+  full: ["每題是一小段影片，畫面上的字幕和台標已經遮住，改在下方附上這句的字幕，以及前兩句、後一句的字幕。看完至少一次才會出現題目，可以重看。",
+         "把影片、字幕和前後文都考慮進去，照你的整體判斷作答。如果你在參加這次作業之前就看過這一場戲，請在最後一題點選「看過」。"],
   text: ["每題只有文字：這句台詞的華語字幕，以及前兩句、後一句。沒有聲音和畫面。",
          "照你讀到的感覺作答，想像這句話在戲裡可能怎麼被說出來。"],
   screen: ["這一段是聽力確認，共 4 題。每題聽一段台語，用華語寫下大意，不用逐字。聽不懂就勾「聽不懂」。"]
@@ -148,10 +148,9 @@ const VA = t => ({ k: "va", t, o: [["-1", "負面"], ["0", "中性"], ["1", "正
 const EM = { k: "em", t: "最接近哪一種情緒？", o: [["happy", "開心"], ["angry", "生氣"], ["sad", "悲傷"], ["neutral", "平常"], ["other", "其他"], ["cannot", "無法判斷"]] };
 const BGM = { k: "bgm", t: "有沒有背景配樂？", o: [["1", "有"], ["0", "沒有"], ["?", "不確定"]] };
 const MULTI = { k: "multi", t: "除了主要說話的人，還聽得到別人說話嗎？", o: [["1", "有"], ["0", "沒有"]] };
-const CHG = { k: "chg", t: "這句話裡，情緒有沒有變化？", o: [["1", "有"], ["0", "沒有"]] };
-const REC = { k: "rec", t: "你認得這一場戲嗎（看過這段劇情）？", o: [["1", "認得"], ["0", "不認得"]] };
+const REC = { k: "rec", t: "參加這次作業之前，你就看過這一場戲嗎？", o: [["1", "看過"], ["0", "沒看過"]] };
 const QUESTIONS = {
-  audio: [AR, VA("整體聽起來是負面、中性還是正面？"), EM, BGM, MULTI, CHG],
+  audio: [AR, VA("整體聽起來是負面、中性還是正面？"), EM, BGM, MULTI],
   video: [AR, VA("整體看起來是負面、中性還是正面？"), EM, REC],
   full: [AR, VA("整體是負面、中性還是正面？"), EM, REC],
   text: [AR, VA("整體讀起來是負面、中性還是正面？"), EM]
@@ -890,12 +889,10 @@ function formDone(b, data) {
 }
 function introView() {
   const n = days().length;
-  const seqDesc = S.role === "U"
-    ? "前兩天只聽聲音，第三天看影片加上字幕和前後文"
-    : "前三天只聽聲音（第二天最後有一小段只看文字），第四天看遮掉字幕的影片，第五天看影片加上字幕和前後文";
+  const seqDesc = "第一天只聽聲音，第二天看影片加上字幕和前後文";
   return h("div", { class: "card stack" },
     h("h2", {}, "開始之前"),
-    h("p", {}, `這是一項台語戲劇對白的情緒判斷作業，分 ${n} 天做完。每一天的作業方式不一樣，資訊會一天比一天多：${seqDesc}。`),
+    h("p", {}, `這是一項台語戲劇對白的情緒判斷作業，分 ${n} 天做完。兩天的作業方式不一樣，第二天的資訊比較多：${seqDesc}。`),
     h("ul", {},
       h("li", {}, "請在安靜的地方，用耳機作答。請用電腦的 Chrome 瀏覽器。"),
       h("li", {}, "沒有標準答案，照你自己的直覺回答。"),
@@ -910,9 +907,9 @@ function consentView() {
   cb.addEventListener("change", () => { go.disabled = !cb.checked; });
   return h("div", { class: "card stack" },
     h("h2", {}, "參與說明與同意"),
-    h("p", {}, "這項作業屬於一個研究計畫，目的是了解人怎麼從台語戲劇對白裡感受情緒。你會聽、看或讀約 220 句台語電視劇對白的片段，回答幾個關於情緒的問題。"),
+    h("p", {}, "這項作業屬於一個研究計畫，目的是了解人怎麼從台語戲劇對白裡感受情緒。你會先聽、隔天再看約 220 句台語電視劇對白的片段，回答幾個關於情緒的問題。"),
     h("ul", {},
-      h("li", {}, "預計總時數約 6 到 10 小時，分 5 天完成。報酬依研究助理事先跟你說明的方式計算。"),
+      h("li", {}, "預計總時數約 3 到 3.5 小時，分 2 天完成，每天約一個半小時。報酬依研究助理事先跟你說明的方式計算。"),
       h("li", {}, "參與完全自願。你可以隨時停止，已經完成的部分照實計酬，不會有任何不利。"),
       h("li", {}, "研究只記錄你的作答、每題花的時間，以及下一頁的背景問卷，不記錄姓名。結果只以整體統計的方式出現在學術發表裡。"),
       h("li", {}, "影片和聲音片段受著作權保護，只能用來完成這項作業。請不要分享給別人、錄影、另存或上傳。如果研究助理另外給過你壓縮檔，作業結束後請刪除壓縮檔和解壓縮的資料夾。"),
@@ -949,7 +946,8 @@ function endView() {
   const subBtn = h("button", { class: "primary", type: "submit" }, "送出");
   const f = h("form", { class: "stack" },
     h("div", { class: "field" }, h("div", { class: "qt" }, "下面這幾部台語電視劇，你看過哪些？（可複選）"),
-      ...shows.map((s, i) => h("label", { class: "chk" }, h("input", { type: "checkbox", id: "end-show-" + i, value: s }), s))),
+      ...shows.map((s, i) => h("label", { class: "chk" }, h("input", { type: "checkbox", id: "end-show-" + i, value: s }), s)),
+      h("label", { class: "chk" }, h("input", { type: "checkbox", id: "end-show-none" }), "以上都沒看過")),
     sel("end-talk", "作業期間有沒有跟別人討論過題目？", ["沒有", "有"]),
     sel("end-look", "有沒有查過劇情或台詞？", ["沒有", "有"]),
     h("div", { class: "field" }, h("label", { for: "end-note", class: "qt" }, "作業中有沒有遇到困難，或其他想說的？（選填）"), h("textarea", { id: "end-note" })),
@@ -957,10 +955,13 @@ function endView() {
   f.addEventListener("submit", async e => {
     e.preventDefault();
     const talk = $("#end-talk", f).value, look = $("#end-look", f).value;
+    const seen = shows.filter((_, i) => $("#end-show-" + i, f).checked), none = $("#end-show-none", f).checked;
+    if (!seen.length && !none) { showBanner("看過哪幾部劇：請勾選，都沒看過就勾「以上都沒看過」。", true); return; }
+    if (seen.length && none) { showBanner("勾了劇名就不能同時勾「以上都沒看過」。", true); return; }
     if (!talk || !look) { showBanner("請回答兩個「有沒有」的問題。", true); return; }
     showBanner("");
     subBtn.disabled = true; subBtn.textContent = "存檔中…";
-    saveFormBlock(RUN.b, { seen: shows.filter((_, i) => $("#end-show-" + i, f).checked), talk, look, note: $("#end-note", f).value.trim() });
+    saveFormBlock(RUN.b, { seen, none: none ? 1 : 0, talk, look, note: $("#end-note", f).value.trim() });
     await waitForFlush(8000);
     S.view = "home"; RUN = null; render();
   });
