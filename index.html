@@ -563,6 +563,8 @@ function homeView() {
   const out = [];
   const allDone = days().every((_, d) => dayDone(d));
   const unsaved = !PREVIEW && (W.busy || W.pending.size > 0);
+  const dayCount = blocks => blocks.reduce((a, b) => a + b.items.length, 0);
+  const total = days().reduce((a, blocks) => a + dayCount(blocks), 0);
   const doneMsg = S.readOnly
     ? "雲端存檔失敗，最後幾筆答案只暫存在這台電腦的瀏覽器裡，請截圖給研究助理。"
     : unsaved
@@ -571,7 +573,7 @@ function homeView() {
   out.push(h("div", { class: "card" },
     h("h2", {}, allDone ? "全部完成，謝謝你" : "兩天的工作"),
     h("p", { class: "muted small" }, allDone ? doneMsg :
-      "每天做一段，前一天做完、隔一晚才會開放下一天。一天最多分兩次做，每次不超過兩小時，中間記得休息。答案每題自動存檔，可以隨時關掉、下次從原處繼續。")));
+      `兩天共 ${total} 題（說明和問卷不算在內）。每天做一段，前一天做完、隔一晚才會開放下一天。一天最多分兩次做，每次不超過兩小時，中間記得休息。答案每題自動存檔，可以隨時關掉、下次從原處繼續。`)));
   const names = DAY_NAMES[S.role === "U" ? "U" : "N"];
   const list = h("div", { class: "days" });
   days().forEach((blocks, d) => {
@@ -589,7 +591,7 @@ function homeView() {
     const btn = st.s === "open" ? h("button", { class: "primary", onclick: () => startDay(d) }, (nDone > 0 || anyStarted) ? "繼續" : "開始") : null;
     list.append(h("div", { class: "day " + st.s },
       h("div", { class: "n" }, `第 ${d + 1} 天`),
-      h("div", { class: "what" }, names[d], h("div", { class: "st" }, status)),
+      h("div", { class: "what" }, `${names[d]}（${nItems} 題）`, h("div", { class: "st" }, status)),
       btn || h("span")));
   });
   out.push(list);
